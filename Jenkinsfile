@@ -1,35 +1,54 @@
 pipeline {
     agent any
 
+    environment {
+        DOCKER_IMAGE = 'YOUR_DOCKERHUB_USERNAME/my-web-app'
+        DOCKER_CREDENTIALS_ID = 'docker-hub-credentials'
+    }
+
     stages {
-        stage('Clone') {
+        stage('Checkout') {
             steps {
                 checkout scm
-                echo 'Repository cloned from GitHub'
             }
         }
         stage('Install') {
             steps {
-                bat 'node --version'
-                bat 'npm --version'
                 bat 'npm install'
             }
         }
         stage('Test') {
             steps {
-                echo 'Running tests...'
                 bat 'npm test'
             }
         }
-        stage('Build') {
+        stage('Build Docker Image') {
             steps {
-                echo 'Building the project...'
-                bat 'npm run build'
+                script {
+                    dockerImage = docker.build("${DOCKER_IMAGE}:latest")
+                }
             }
         }
-        stage('Deploy') {
+        stage('Push to Docker Hub') {
             steps {
-                echo 'Deploying to staging...'
+                script {
+                    docker.withRegistry('https://index.docker.io/v1/', DOCKER_CREDENTIALS_ID) {
+                        dockerImage.push('latest')
+                        dockerImage.push("${env.BUILD_NUMBER}")
+                    }
+                }
+            }
+        }
+        stage('Deploy to Local Docker Host') {
+            steps {
+                bat 'docker rm -f my-web-app || exit /b 0'
+                bat 'docker run -d --name my-web-app -p 8090:3000 %DOCKER_IMAGE%:latest'
+            }
+        }
+        stage('Verify Deployment') {
+            steps {
+                bat 'ping -n 6 127.0.0.1 > nul'
+                bat 'curl http://localhost:8090'
             }
         }
     }
