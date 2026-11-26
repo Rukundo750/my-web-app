@@ -1,0 +1,4 @@
+cd "D:\devops work2"
+mkdir nodejs-app
+cd nodejs-app
+code .
