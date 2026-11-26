@@ -4,7 +4,7 @@ pipeline {
        environment {
         DOCKER_IMAGE = 'rukundo750/my-web-app'
         DOCKER_CREDENTIALS_ID = 'docker-hub-credentials'
-        PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
+        PATH = "C:\\Users\\user\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
     }
 
     stages {
