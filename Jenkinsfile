@@ -1,9 +1,10 @@
 pipeline {
     agent any
 
-    environment {
-        DOCKER_IMAGE = 'YOUR_DOCKERHUB_USERNAME/my-web-app'
+       environment {
+        DOCKER_IMAGE = 'rukundo750/my-web-app'
         DOCKER_CREDENTIALS_ID = 'docker-hub-credentials'
+        PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
     }
 
     stages {
