@@ -1,7 +1,7 @@
 pipeline {
     agent any
 
-       environment {
+    environment {
         DOCKER_IMAGE = 'rukundo750/my-web-app'
         DOCKER_CREDENTIALS_ID = 'docker-hub-credentials'
         PATH = "C:\\Users\\user\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
@@ -25,18 +25,15 @@ pipeline {
         }
         stage('Build Docker Image') {
             steps {
-                script {
-                    dockerImage = docker.build("${DOCKER_IMAGE}:latest")
-                }
+                bat 'docker build -t %DOCKER_IMAGE%:latest -t %DOCKER_IMAGE%:%BUILD_NUMBER% .'
             }
         }
         stage('Push to Docker Hub') {
             steps {
-                script {
-                    docker.withRegistry('https://index.docker.io/v1/', DOCKER_CREDENTIALS_ID) {
-                        dockerImage.push('latest')
-                        dockerImage.push("${env.BUILD_NUMBER}")
-                    }
+                withCredentials([usernamePassword(credentialsId: env.DOCKER_CREDENTIALS_ID, usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+                    bat 'echo %DH_PASS%| docker login -u %DH_USER% --password-stdin'
+                    bat 'docker push %DOCKER_IMAGE%:latest'
+                    bat 'docker push %DOCKER_IMAGE%:%BUILD_NUMBER%'
                 }
             }
         }
