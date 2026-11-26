@@ -1,12 +1,11 @@
 {
   "name": "my-web-app",
   "version": "1.0.0",
-  "main": "index.js",
+  "description": "Sample web app for Jenkins CI/CD",
+  "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": ""
+    "start": "node app.js",
+    "test": "node test.js",
+    "build": "node build.js"
+  }
 }
